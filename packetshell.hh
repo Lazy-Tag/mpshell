@@ -32,8 +32,8 @@ public:
 
     void start_uplink( const std::string & shell_prefix,
                        char ** const user_environment,
-                       const uint64_t cell_delay,
-                       const uint64_t wifi_delay,
+                       const std::string & cell_delay,
+                       const std::string & wifi_delay,
                        const float cell_loss,
                        const float wifi_loss,
                        const uint64_t cell_queue_size,
@@ -45,8 +45,8 @@ public:
                        const int & log_on,
                        const std::vector< std::string > & command );
 
-    void start_downlink( const uint64_t cell_delay,
-                         const uint64_t wifi_delay,
+    void start_downlink( const std::string & cell_delay,
+                         const std::string & wifi_delay,
                          const float cell_loss,
                          const float wifi_loss,
                          const uint64_t cell_queue_size,

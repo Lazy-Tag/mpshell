@@ -18,9 +18,9 @@ SecureSocket::SecureSocket( Socket && sock, SSL_MODE type )
 {
     /* create client/server supporting TLS version 1 */
     if ( mode == CLIENT ) { /* client */
-        ctx = SSL_CTX_new( TLSv1_client_method() );
+        ctx = SSL_CTX_new( TLS_client_method() );
     } else { /* server */
-        ctx = SSL_CTX_new( TLSv1_server_method() );
+        ctx = SSL_CTX_new( TLS_server_method() );
 
         if ( SSL_CTX_use_certificate_ASN1( ctx, 678, certificate ) < 1 ) {
             throw Exception( "SSL_CTX_use_certificate_ASN1", ERR_error_string( ERR_get_error(), nullptr ) );

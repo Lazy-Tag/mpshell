@@ -14,16 +14,16 @@ int main( int argc, char *argv[] )
         check_requirements( argc, argv );
 
         if ( argc < 20 ) {
-            throw Exception( "Usage", string( argv[ 0 ] ) + " cell_delay "
+            throw Exception( "Usage", string( argv[ 0 ] ) + " cell_delay_or_rtt_trace "
             "cell_uplink cell_downlink cell_up_loss_float cell_down_loss_float "
             "cell_up_queue_bytes cell_down_queue_bytes cell_uplink_log "
             "cell_downlink_log "
-            "wifi_delay wifi_uplink wifi_downlink wifi_up_loss_float "
+            "wifi_delay_or_rtt_trace wifi_uplink wifi_downlink wifi_up_loss_float "
             "wifi_down_loss_float wifi_up_queue_bytes wifi_down_queue_bytes "
             "wifi_uplink_log wifi_downlink_log log_on program" );
         }
 
-        const uint64_t cell_delay = myatoi( argv[ 1 ] );
+        const std::string cell_delay = argv[ 1 ];
         const std::string cell_uplink = argv[ 2 ];
         const std::string cell_downlink = argv[ 3 ];
         const float cell_up_loss = atof(argv[ 4 ]);
@@ -33,7 +33,7 @@ int main( int argc, char *argv[] )
         const std::string cell_uplink_log = argv[ 8 ];
         const std::string cell_downlink_log = argv[ 9 ];
 
-        const uint64_t wifi_delay = myatoi( argv[ 10 ] );
+        const std::string wifi_delay = argv[ 10 ];
         const std::string wifi_uplink = argv[ 11 ];
         const std::string wifi_downlink = argv[ 12 ];
         const float wifi_up_loss = atof(argv[ 13 ]);

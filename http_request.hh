@@ -18,6 +18,7 @@ private:
     bool eof_in_body( void ) override;
 
 public:
+    virtual ~HTTPRequest() = default;
     bool is_head( void ) const;
 };
 

@@ -21,6 +21,7 @@ private:
     const bool trailers_enabled_ {false};
 
 public:
+    virtual ~ChunkedBodyParser() = default;
     std::string::size_type read( const std::string & ) override;
 
     /* Follow item 2, Section 4.4 of RFC 2616 */

@@ -8,6 +8,8 @@
 
 class HTTPRequestParser : public HTTPMessageSequence<HTTPRequest>
 {
+public:
+    virtual ~HTTPRequestParser() = default;
 private:
     void initialize_new_message( void ) override {}
 };
