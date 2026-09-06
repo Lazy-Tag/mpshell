@@ -1,4 +1,16 @@
-mahimahi: a web performance measurement toolkit
+# mpshell
+
+The XPlayer multipath network emulator, derived from mahimahi.
+
+## Upstream and branches
+
+The original upstream is [yangfurong/mahimahi_mpshell](https://github.com/yangfurong/mahimahi_mpshell). This independent repository preserves its history and the local XPlayer reproduction branch.
+
+- `main` and `mpshell` retain the original upstream branch heads.
+- `exp/xplayer-reproduction` retains the existing XPlayer source snapshot at `3b37f4b2c6f987f322920c6729ce93b0ea041520`.
+- `perf/xplayer-integration` adds repository attribution and is the branch pinned by XPlayer at `third_party/mpshell`.
+
+The integration branch preserves the reproduction branch's emulator source bytes. Installed `mpshell` setup and privileges remain independent of Git submodule initialization.
 
 Multipath RTT trace format
 --------------------------
