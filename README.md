@@ -1,52 +1,63 @@
-# mpshell
+<h1 align="center">mpshell</h1>
 
-`mpshell` is the multipath network emulator used by XPlayer
-for trace-driven evaluation of Amphi.
+<p align="center">
+  <a href="https://github.com/litonglab/XPlayer"><img src="https://img.shields.io/badge/NSDI%20%2727-Amphi-0f766e" alt="Amphi NSDI ’27"></a>
+  <a href="https://github.com/litonglab/XPlayer/tree/main/third_party"><img src="https://img.shields.io/badge/XPlayer-Emulator-2563eb" alt="XPlayer emulator"></a>
+  <a href="COPYING"><img src="https://img.shields.io/badge/License-GPLv3-397642" alt="GPLv3"></a>
+  <a href="#setup"><img src="https://img.shields.io/badge/Platform-Linux-555" alt="Linux"></a>
+</p>
 
-This implementation builds upon
-[mahimahi_mpshell](https://github.com/yangfurong/mahimahi_mpshell),
-which is derived from the multipath extension of
-[Mahimahi](https://github.com/ravinet/mahimahi).
+<p align="center">
+  <a href="#replay">Replay</a> ·
+  <a href="#setup">Setup</a> ·
+  <a href="#development">Development</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-We extend the original implementation to support time-varying
-RTT replay and RTT-induced packet reordering, enabling
-joint replay of dynamic bandwidth and RTT conditions on
-Wi-Fi and cellular paths.
+**mpshell** replays Wi-Fi and cellular paths side by side for
+[XPlayer](https://github.com/litonglab/XPlayer). It extends
+[mahimahi_mpshell](https://github.com/yangfurong/mahimahi_mpshell), a multipath
+version of [Mahimahi](https://github.com/ravinet/mahimahi), with time-varying
+round-trip delays.
 
-In Amphi, XPlayer runs over `mpshell` to reproduce the dynamic
-network conditions observed in real-world short-video playback.
+## Replay
 
-## Features
+Each path has its own packet delivery schedule, delay, loss rate and queue
+limit. A delay drop can let a later packet leave the delay queue first.
 
-- Emulates concurrent Wi-Fi and cellular paths.
-- Replays per-path uplink and downlink bandwidth traces.
-- Supports both fixed path delay and time-varying RTT traces.
-- Allows RTT traces to repeat periodically or hold the final RTT value.
-- Preserves RTT-induced packet reordering by scheduling packets
-  according to their computed release times.
+| Packet | Arrival | RTT at arrival | One-way delay | Ready for transmission |
+| --- | ---: | ---: | ---: | ---: |
+| A | 990 ms | 140 ms | 70 ms | 1060 ms |
+| B | 1000 ms | 40 ms | 20 ms | 1020 ms |
 
-## RTT Configuration
+Packet B arrives 10 ms later but becomes eligible 40 ms earlier. The link
+trace determines when it can actually leave the transmission queue.
 
-`mpshell` supports two RTT configuration modes.
+[Replay guide](docs/replay.md) · [Wi-Fi and cellular traces](https://github.com/Lazy-Tag/short-video_streaming_trace_set)
 
-### Fixed delay
+## Setup
 
-If `cell_delay_or_rtt_trace` or `wifi_delay_or_rtt_trace`
-is an unsigned integer, the value is interpreted as the
-one-way propagation delay in milliseconds.
+On Ubuntu 22.04, use a regular account with passwordless sudo, Linux network
+namespaces and `/dev/net/tun`. XPlayer builds the emulator, starts it in an
+isolated environment and runs Amphi against all nine baselines.
 
-### Time-varying RTT trace
-
-If the argument is a file path, `mpshell` interprets it
-as a time-varying RTT trace.
-
-Example:
-
-```text
-# comments and blank lines are ignored
-rtt-trace-v1
-loop_ms 5000
-0    80
-1000 140
-2500 40
+```bash
+git clone https://github.com/litonglab/XPlayer.git
+cd XPlayer
+./install.sh
+./script/run_test.py -m 1
 ```
+
+The installer builds `build/mpshell/mpshell` in XPlayer. The launcher puts
+results under `result/stats_<timestamp>/`. To build only the emulator,
+follow the [standalone build](docs/replay.md#standalone-build).
+
+## Development
+
+| Task | Source |
+| --- | --- |
+| Parse the two paths and launch a program | [Command line](mpshell.cc) · [Packet shell](packetshell.cc) |
+| Apply delay and loss | [Delay queue](delay_queue.cc) · [Loss and rate control](rate_delay_queue.cc) |
+| Replay link capacity and write logs | [Link queue](cell_queue.cc) · [Packet size](cell_queue.hh) |
+
+[XPlayer experiments](https://github.com/litonglab/XPlayer/blob/main/docs/experiments.md) · [GNU GPL v3](COPYING)
