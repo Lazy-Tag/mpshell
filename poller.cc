@@ -14,7 +14,7 @@ void Poller::add_action( Poller::Action action )
     pollfds_.push_back( { action.fd.num(), 0, 0 } );
 }
 
-Poller::Result Poller::poll( const int & timeout_ms )
+Poller::Result Poller::poll( const int & timeout_ms, bool microseconds )
 {
     assert( pollfds_.size() == actions_.size() );
 
@@ -37,7 +37,10 @@ Poller::Result Poller::poll( const int & timeout_ms )
         return Result::Type::Exit;
     }
 
-    if ( 0 == SystemCall( "poll", ::poll( &pollfds_[ 0 ], pollfds_.size(), timeout_ms ) ) ) {
+    timespec timeout{timeout_ms/1000000, (timeout_ms%1000000)*1000L};
+    int ready = microseconds ? ::ppoll(pollfds_.data(),pollfds_.size(),&timeout,nullptr)
+                             : ::poll(pollfds_.data(),pollfds_.size(),timeout_ms);
+    if ( 0 == SystemCall("poll",ready) ) {
         return Result::Type::Timeout;
     }
 

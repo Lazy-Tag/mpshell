@@ -7,7 +7,8 @@
 #include <fstream>
 #include <sstream>
 
-#include "delay_queue.hh"
+#include "delay/delay_queue.hh"
+#include "link/clock.hh"
 #include "exception.hh"
 #include "timestamp.hh"
 
@@ -73,7 +74,7 @@ DelayQueue::DelayQueue( const uint64_t & s_delay_ms )
       delay_schedule_(),
       trace_period_ms_( 0 ),
       trace_repeats_( false ),
-      start_timestamp_( timestamp() ),
+      start_timestamp_( svb::epoch ),
       next_sequence_( 0 ),
       packet_queue_()
 {}
@@ -83,7 +84,7 @@ DelayQueue::DelayQueue( const string & delay_spec )
       delay_schedule_(),
       trace_period_ms_( 0 ),
       trace_repeats_( false ),
-      start_timestamp_( timestamp() ),
+      start_timestamp_( svb::epoch ),
       next_sequence_( 0 ),
       packet_queue_()
 {

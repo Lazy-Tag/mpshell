@@ -8,7 +8,7 @@
 uint64_t timestamp( void )
 {
     timespec ts;
-    SystemCall( "clock_gettime", clock_gettime( CLOCK_REALTIME, &ts ) );
+    SystemCall( "clock_gettime", clock_gettime( CLOCK_MONOTONIC, &ts ) );
 
     uint64_t millis = ts.tv_nsec / 1000000;
     millis += uint64_t( ts.tv_sec ) * 1000;

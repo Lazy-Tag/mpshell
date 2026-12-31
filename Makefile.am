@@ -1,5 +1,5 @@
-AM_CPPFLAGS = -I./protobufs
-AM_CXXFLAGS = $(PICKY_CXXFLAGS)
+AM_CPPFLAGS = -I$(srcdir) -I./protobufs
+AM_CXXFLAGS = -Wall -Wextra -std=c++17
 SUBDIRS = protobufs
 common_source = exception.hh ezio.cc ezio.hh                                   \
 	file_descriptor.hh netdevice.cc netdevice.hh timestamp.cc timestamp.hh \
@@ -10,14 +10,14 @@ common_source = exception.hh ezio.cc ezio.hh                                   \
 	get_address.hh get_address.cc                                          \
 	poller.hh poller.cc bytestream_queue.hh bytestream_queue.cc            \
 	read_write_interface.hh                                                \
-        cell_queue.hh cell_queue.cc                                            \
-        delay_queue.hh delay_queue.cc
+        aqm/aqm.hh aqm/classify.hh aqm/codel.hh aqm/pie.hh aqm/red.hh wifi/dcf.hh link/cell_queue.hh link/clock.hh link/duplex.hh link/profile.hh link/radio.hh link/tick.hh                                            \
+        delay/delay_queue.hh delay/delay_queue.cc
 
 packet_shell_source = ferry.hh ferry.cc packetshell.cc packetshell.hh make_pipe.hh
 
 bin_PROGRAMS = mpshell
 mpshell_SOURCES = $(common_source) $(packet_shell_source) mpshell.cc \
-	rate_delay_queue.hh rate_delay_queue.cc
+	link/rate_delay_queue.hh link/rate_delay_queue.cc
 mpshell_LDADD = -lrt
 mpshell_LDFLAGS = -pthread
 

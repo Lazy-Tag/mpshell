@@ -1,6 +1,7 @@
 /* -*-mode:c++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
 
 #include "packetshell.hh"
+#include "link/cell_queue.hh"
 
 using namespace std;
 
@@ -13,14 +14,14 @@ int main( int argc, char *argv[] )
 
         check_requirements( argc, argv );
 
-        if ( argc < 20 ) {
+        if ( argc < 23 ) {
             throw Exception( "Usage", string( argv[ 0 ] ) + " cell_delay_or_rtt_trace "
             "cell_uplink cell_downlink cell_up_loss_float cell_down_loss_float "
             "cell_up_queue_bytes cell_down_queue_bytes cell_uplink_log "
             "cell_downlink_log "
             "wifi_delay_or_rtt_trace wifi_uplink wifi_downlink wifi_up_loss_float "
             "wifi_down_loss_float wifi_up_queue_bytes wifi_down_queue_bytes "
-            "wifi_uplink_log wifi_downlink_log log_on program" );
+            "wifi_uplink_log wifi_downlink_log log_on cell_profile wifi_profile program" );
         }
 
         const std::string cell_delay = argv[ 1 ];
@@ -45,12 +46,13 @@ int main( int argc, char *argv[] )
         const int log_on = myatoi(argv[19]);
 
         vector< string > program_to_run;
-        for ( int num_args = 20; num_args < argc; num_args++ ) {
+        for ( int num_args = 22; num_args < argc; num_args++ ) {
             program_to_run.emplace_back( string( argv[ num_args ] ) );
         }
 
         PacketShell mp_shell_app( "cw" );
 
+        svb::initialize(argv[20], argv[21]);
         mp_shell_app.start_uplink( "[ mpshell ] ",
                                    user_environment,
                                    cell_delay,

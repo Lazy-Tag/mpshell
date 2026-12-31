@@ -1,6 +1,6 @@
 /* -*-mode:c++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
 
-#include "delay_queue.hh"
+#include "delay/delay_queue.hh"
 
 #include "packetshell.cc"
 

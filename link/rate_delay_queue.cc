@@ -7,9 +7,9 @@ void RateDelayQueue::write_packets( FileDescriptor & fd ) {
     string next_packet = delay_queue_.get_next();
     while ( not next_packet.empty() ) {
         //support loss rate >= 0.000000001 (0.0000001%)
-        float rate = rand() % 1000000000 / (float)(1000000000);
-        if (rate > loss)
-            cell_queue_.read_packet( next_packet );
+        double rate = rng() / 4294967296.0;
+        if (rate >= loss)
+            cell_queue_.read_packet( next_packet ); else cell_queue_.random_loss(next_packet);
         next_packet = delay_queue_.get_next();
     }
 

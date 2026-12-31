@@ -7,7 +7,7 @@
 #include <signal.h>
 
 #include "packetshell.hh"
-#include "rate_delay_queue.hh"
+#include "link/rate_delay_queue.hh"
 #include "netdevice.hh"
 #include "nat.hh"
 #include "util.hh"
@@ -100,18 +100,18 @@ void PacketShell::start_uplink( const std::string & shell_prefix,
                     const string shell = shell_path();
                     run( command, user_environment );
                     //SystemCall( "execl", execl( shell.c_str(), shell.c_str(), "-c", program_name.c_str(), static_cast<const char*>( nullptr ) ) );
-                    return EXIT_FAILURE;
+                    return EXIT_SUCCESS;
                 } );
 
             ChildProcess cell_ferry( [&]() {
-                    RateDelayQueue cell_queue( cell_delay, cell_loss, cell_queue_size, cell_uplink, cell_uplink_log, log_on);
+                    RateDelayQueue cell_queue( cell_delay, cell_loss, cell_queue_size, cell_uplink, cell_uplink_log, log_on, 0);
                     return packet_ferry( cell_queue, ingress_cell_tun.fd(), cell_pipe_.first,
                                          move( dns_inside ),
                                          {} );
                 } );
 
             ChildProcess wifi_ferry( [&]() {
-                    RateDelayQueue wifi_queue( wifi_delay, wifi_loss, wifi_queue_size, wifi_uplink, wifi_uplink_log, log_on);
+                    RateDelayQueue wifi_queue( wifi_delay, wifi_loss, wifi_queue_size, wifi_uplink, wifi_uplink_log, log_on, 2);
                     return packet_ferry( wifi_queue, ingress_wifi_tun.fd(), wifi_pipe_.first,
                                          nullptr,
                                          {} );
@@ -139,7 +139,7 @@ void PacketShell::start_downlink( const std::string & cell_delay,
     child_processes_.emplace_back( [&] () {
             drop_privileges();
 
-            RateDelayQueue cell_queue( cell_delay, cell_loss, cell_queue_size, cell_downlink, cell_downlink_log, log_on);
+            RateDelayQueue cell_queue( cell_delay, cell_loss, cell_queue_size, cell_downlink, cell_downlink_log, log_on, 1);
             return packet_ferry( cell_queue, egress_cell_tun_.fd(),
                                  cell_pipe_.second, move( dns_outside_ ), {} );
         } );
@@ -147,7 +147,7 @@ void PacketShell::start_downlink( const std::string & cell_delay,
     child_processes_.emplace_back( [&] () {
             drop_privileges();
 
-            RateDelayQueue wifi_queue( wifi_delay, wifi_loss, wifi_queue_size, wifi_downlink, wifi_downlink_log, log_on);
+            RateDelayQueue wifi_queue( wifi_delay, wifi_loss, wifi_queue_size, wifi_downlink, wifi_downlink_log, log_on, 3);
             return packet_ferry( wifi_queue, egress_wifi_tun_.fd(),
                                  wifi_pipe_.second, nullptr, {} );
         } );

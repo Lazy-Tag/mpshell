@@ -74,7 +74,7 @@ int packet_ferry( FerryType & ferry,
     }
 
     while ( true ) {
-        auto poll_result = poller.poll( ferry.wait_time() );
+        auto poll_result = poller.poll( ferry.wait_us(), true );
 
         if ( poll_result.result == Poller::Result::Type::Exit ) {
             return poll_result.exit_status;
