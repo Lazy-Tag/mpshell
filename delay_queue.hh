@@ -4,6 +4,7 @@
 #define DELAY_QUEUE_HH
 
 #include <queue>
+#include <vector>
 #include <cstdint>
 #include <string>
 
@@ -12,12 +13,47 @@
 class DelayQueue
 {
 private:
-    uint64_t delay_ms_;
-    std::queue< std::pair<uint64_t, std::string> > packet_queue_;
+    struct DelaySample
+    {
+        uint64_t start_ms;
+        uint64_t one_way_delay_ms;
+
+        DelaySample( const uint64_t & s_start_ms, const uint64_t & s_one_way_delay_ms );
+    };
+
+    struct DelayedPacket
+    {
+        uint64_t release_time;
+        uint64_t sequence;
+        std::string contents;
+
+        DelayedPacket( const uint64_t & s_release_time,
+                       const uint64_t & s_sequence,
+                       const std::string & s_contents );
+    };
+
+    struct DelayedPacketCompare
+    {
+        bool operator()( const DelayedPacket & a, const DelayedPacket & b ) const;
+    };
+
+    uint64_t fixed_delay_ms_;
+    std::vector< DelaySample > delay_schedule_;
+    uint64_t trace_period_ms_;
+    bool trace_repeats_;
+    uint64_t start_timestamp_;
+    uint64_t next_sequence_;
+    std::priority_queue< DelayedPacket,
+                         std::vector< DelayedPacket >,
+                         DelayedPacketCompare > packet_queue_;
     /* release timestamp, contents */
 
+    uint64_t delay_for_time( const uint64_t & now ) const;
+    void load_rtt_trace( const std::string & filename );
+
 public:
-    DelayQueue( const uint64_t & s_delay_ms ) : delay_ms_( s_delay_ms ), packet_queue_() {}
+    DelayQueue( const uint64_t & s_delay_ms );
+    DelayQueue( const std::string & delay_spec );
 
     void read_packet( const std::string & contents );
 

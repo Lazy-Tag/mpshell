@@ -3,6 +3,7 @@
 #ifndef RATE_DELAY_QUEUE_HH
 #define RATE_DELAY_QUEUE_HH
 
+#include <algorithm>
 #include <string>
 #include <fstream>
 #include <memory>
@@ -20,10 +21,10 @@ private:
     float loss;
 
 public:
-    RateDelayQueue( const uint64_t & s_delay_ms, const float & s_loss, 
+    RateDelayQueue( const std::string & s_delay, const float & s_loss,
                     const uint64_t s_queue_size, const std::string & filename, 
                     const std::string & logfile, const int & log_on ) : 
-                    delay_queue_( s_delay_ms ), cell_queue_( filename, logfile, s_queue_size, log_on ), 
+                    delay_queue_( s_delay ), cell_queue_( filename, logfile, s_queue_size, log_on ),
                     loss(s_loss) {
                         srand((uint32_t)(timestamp() & 0xffffffff));
                     }

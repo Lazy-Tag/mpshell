@@ -41,8 +41,8 @@ PacketShell::PacketShell( const std::string & device_prefix )
 
 void PacketShell::start_uplink( const std::string & shell_prefix,
                                 char ** const user_environment,
-                                const uint64_t cell_delay,
-                                const uint64_t wifi_delay,
+                                const std::string & cell_delay,
+                                const std::string & wifi_delay,
                                 const float cell_loss,
                                 const float wifi_loss,
                                 const uint64_t cell_queue_size,
@@ -124,8 +124,8 @@ void PacketShell::start_uplink( const std::string & shell_prefix,
         }, true );  /* new network namespace */
 }
 
-void PacketShell::start_downlink( const uint64_t cell_delay,
-                                  const uint64_t wifi_delay,
+void PacketShell::start_downlink( const std::string & cell_delay,
+                                  const std::string & wifi_delay,
                                   const float cell_loss,
                                   const float wifi_loss,
                                   const uint64_t cell_queue_size,

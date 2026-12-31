@@ -31,7 +31,6 @@ private:
 
     /* does message become complete upon EOF in body? */
     virtual bool eof_in_body( void ) = 0;
-
 protected:
     /* request line or status line */
     std::string first_line_ {};
@@ -50,6 +49,7 @@ protected:
 
 public:
     HTTPMessage() {}
+    virtual ~HTTPMessage() = default;
 
     /* methods called by an external parser */
     void set_first_line( const std::string & str );
